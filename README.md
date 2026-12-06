@@ -10,7 +10,7 @@ The 12 images are synthetic training illustrations. The A–D bands are fictiona
 
 [Open the public simulator](https://tanker-water-test-bench.salty-rhino-7550.chatgpt.site)
 
-Generate a card, change the lighting or hide the evidence, and run the live reader. The frontend sends RGB patches from the rendered canvas to a stateless Worker API. The separate pilot view uses the original 12 images and recorded model replies. See [the web application source](live/README.md) for its request format and local commands.
+Explore the Three.js tanker workflow, then run five guided scenarios for clear photos, different lighting, a changed sample and obscured evidence. The frontend sends RGB patches from the rendered canvas to a stateless Worker API. The separate pilot view uses the original 12 images and recorded model replies. See [the web application source](live/README.md) for its request format and local commands.
 
 ## View the evidence
 

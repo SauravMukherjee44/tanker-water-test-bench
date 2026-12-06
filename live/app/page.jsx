@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Aperture, ArrowDownToLine, CircleCheck, CloudSun, Droplets, FlaskConical, Focus,
-  CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ShieldCheck, Sun, TriangleAlert,
+  CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ScanLine, ShieldCheck, Sun, TriangleAlert,
 } from "lucide-react";
 import { collectPatches, drawCard, HEIGHT, WIDTH } from "../lib/card.mjs";
 import { BANDS } from "../lib/reader.mjs";
+import { SCENARIOS } from "../lib/scenarios.mjs";
+import { TankerScene } from "../components/tanker-scene";
 
 const REPO = "https://github.com/SauravMukherjee44/tanker-water-test-bench";
 const MODELS = ["gpt-6.2-sol", "gpt-6.1-terra"];
-const INITIAL = { seed: 241, band: 2, light: "daylight", evidence: "clear" };
+const SCENE_ICONS = [Sun, CloudSun, Droplets, Aperture, Layers3];
 const LIGHTS = [
   { value: "daylight", label: "Daylight", icon: Sun },
   { value: "warm", label: "Warm room", icon: CloudSun },
@@ -62,10 +64,10 @@ async function read(canvas) {
   return response.json();
 }
 
-function Decision({ result, comparison, expected, error, pending }) {
+function Decision({ result, comparison, comparisonLabel, expected, error, pending }) {
   if (error) return <div className="statusBlock error" role="alert"><TriangleAlert size={26} /><h3>Reader unavailable</h3><p>{error}</p></div>;
   if (pending) return <div className="statusBlock"><span className="spinner" /><h3>Reading the image</h3><p>Measuring the sample and four reference swatches.</p></div>;
-  if (!result) return <div className="statusBlock"><Focus size={32} /><h3>Ready to read</h3><p>Run the reader to see which colour band matches, or why the photo needs a retake.</p></div>;
+  if (!result) return <div className="statusBlock"><Focus size={32} /><h3>Ready to read</h3><p>Select “Read this image” to see the matched band or the reason to retake.</p></div>;
 
   const retake = result.answer === "RETAKE";
   return <>
@@ -84,7 +86,7 @@ function Decision({ result, comparison, expected, error, pending }) {
     <dl className="resultDetail">
       <div><dt>Reference answer</dt><dd>{answerLabel(expected)}</dd></div>
       <div><dt>Verification</dt><dd className={result.answer === expected ? "good" : "warn"}>{result.answer === expected ? "Correct" : "Different from reference"}</dd></div>
-      {comparison && <div><dt>Clear daylight baseline</dt><dd>{answerLabel(comparison.answer)}</dd></div>}
+      {comparison && <div><dt>{comparisonLabel}</dt><dd>{answerLabel(comparison.answer)}</dd></div>}
     </dl>
   </>;
 }
@@ -140,7 +142,9 @@ function Pilot({ records }) {
 
 export default function Home() {
   const canvas = useRef(null);
-  const [scene, setScene] = useState(INITIAL);
+  const [scene, setScene] = useState(SCENARIOS[0].scene);
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  const [custom, setCustom] = useState(false);
   const [compare, setCompare] = useState(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
@@ -148,6 +152,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [records, setRecords] = useState(null);
   const expected = scene.evidence === "clear" ? BANDS[scene.band] : "RETAKE";
+  const scenario = SCENARIOS[scenarioIndex];
+  const comparisonLabel = custom ? "Same sample in daylight" : scenario.baselineLabel;
 
   useEffect(() => { drawCard(canvas.current, scene); }, [scene]);
   useEffect(() => {
@@ -169,7 +175,18 @@ export default function Home() {
   }
 
   function update(changes) {
+    if (!custom) setCompare(false);
+    setCustom(true);
     setScene(current => ({ ...current, ...changes }));
+    resetResults();
+  }
+
+  function chooseScenario(index) {
+    const next = SCENARIOS[index];
+    setScenarioIndex(index);
+    setScene(next.scene);
+    setCustom(false);
+    setCompare(Boolean(next.baseline));
     resetResults();
   }
 
@@ -187,7 +204,7 @@ export default function Home() {
         const baseline = document.createElement("canvas");
         baseline.width = WIDTH;
         baseline.height = HEIGHT;
-        drawCard(baseline, { ...scene, light: "daylight", evidence: "clear" });
+        drawCard(baseline, !custom && scenario.baseline ? scenario.baseline : { ...scene, light: "daylight", evidence: "clear" });
         daylight = read(baseline);
       }
       const [reading, reference] = await Promise.all([read(canvas.current), daylight]);
@@ -202,7 +219,7 @@ export default function Home() {
 
   function exportResult() {
     const record = { sample: scene.seed, lighting: scene.light, evidence: scene.evidence,
-      reference: expected, reader: result, daylight_baseline: comparison, data: "synthetic" };
+      reference: expected, reader: result, comparison: comparison && { label: comparisonLabel, reading: comparison }, data: "synthetic" };
     const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }));
     download(url, `tanker-sample-${scene.seed}.json`);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -212,61 +229,98 @@ export default function Home() {
     <header className="topBar">
       <div className="topContents">
         <a className="brand" href="#top"><span className="brandIcon"><Droplets size={20} /></span><span>Tanker Bench</span></a>
-        <nav aria-label="Main navigation"><a href="#simulator">Simulator</a><a href="#benchmark">Pilot results</a></nav>
-        <a className="sourceLink" href={REPO}><CodeXml size={17} aria-hidden="true" /><span>Source code</span></a>
+        <nav aria-label="Main navigation"><a href="#story">How it works</a><a href="#simulator">Simulator</a><a href="#benchmark">Pilot results</a></nav>
+        <a className="sourceLink" href={REPO} aria-label="Source code"><CodeXml size={17} aria-hidden="true" /><span>Source code</span></a>
       </div>
     </header>
     <main id="top">
-      <div className="intro">
-        <p className="eyebrow">Innodata Visual Task Factory</p>
-        <h1>Tanker Water Test Bench</h1>
-        <p className="introText">Can a reader tell which colour band a field-test photo shows, or when it needs a retake? Change the conditions, run the reader, and check its decision.</p>
-      </div>
-      <section id="simulator" className="lab" aria-labelledby="sim-title">
-        <div className="labTop">
-          <div><h2 id="sim-title"><FlaskConical size={20} aria-hidden="true" /> Field-test simulator</h2><p>Simulated delivery after a village supply interruption</p></div>
-          <button type="button" className="subtleButton" onClick={newSample} disabled={pending}><Plus size={16} aria-hidden="true" /> New sample</button>
+      <section id="story" className="hero" aria-labelledby="main-title">
+        <div className="heroInner">
+          <div className="intro">
+            <p className="eyebrow">Innodata Visual Task Factory</p>
+            <h1 id="main-title"><span>Can you read</span><span>the water</span><span className="blueLine">test?</span></h1>
+            <p className="introText">When a village relies on tanker water, a field worker compares a sample with a colour card. Try reading the test when the light changes or part of the photo is hidden.</p>
+            <div className="introActions">
+              <a className="primaryButton" href="#simulator"><Play aria-hidden="true" size={16} /> Try the simulation</a>
+              <a className="subtleButton" href="#benchmark">See pilot results</a>
+            </div>
+          </div>
+          <TankerScene />
         </div>
-        <div className="labGrid">
-          <div className="photoSide">
-            <div className="photo">
-              <canvas ref={canvas} width={WIDTH} height={HEIGHT} role="img"
-                aria-label={`Synthetic field-test card under ${scene.light} lighting, ${scene.evidence === "clear" ? "photo is clear" : scene.evidence === "glare" ? "glare over the sample" : "reference card obscured"}`} />
+      </section>
+      <div className="horizon" aria-hidden="true" />
+      <section id="simulator" className="labSection" aria-labelledby="sim-title">
+        <div className="labIntro">
+          <div><p className="eyebrow">Interactive field test</p><h2 id="sim-title">Try the test yourself</h2></div>
+          <p>Choose a scenario, look at the sample, then run the reader. It returns a matching band or tells you why the photo needs a retake.</p>
+        </div>
+        <div className="lab">
+          <div className="scenarioPicker" aria-label="Practice scenarios">
+            {SCENARIOS.map(({ id, title }, index) => {
+              const Icon = SCENE_ICONS[index];
+              return <button type="button" key={id} aria-pressed={!custom && scenarioIndex === index} disabled={pending}
+                onClick={() => chooseScenario(index)}><Icon aria-hidden="true" size={18} /><span>{title}</span></button>;
+            })}
+          </div>
+          <div className="scenarioStory">
+            <div><h3>{custom ? "Custom photo" : scenario.heading}</h3>
+              <p>{custom ? "Choose the lighting and what the camera can see, then run the reader again." : scenario.description}</p>
             </div>
-            <div className="photoFooter">
-              <span><ImageIcon size={14} aria-hidden="true" /> Synthetic card · {scene.seed}</span>
-              <button type="button" className="textButton" onClick={() => download(canvas.current.toDataURL("image/png"), `tanker-sample-${scene.seed}.png`)}>
-                <ArrowDownToLine size={15} aria-hidden="true" /> Save image
-              </button>
+            {!custom && <span className="caseCounter">Scenario {scenarioIndex + 1} of {SCENARIOS.length}</span>}
+          </div>
+          <div className="labGrid">
+            <div className="photoSide">
+              <div className="photo">
+                <canvas ref={canvas} width={WIDTH} height={HEIGHT} role="img"
+                  aria-label={`Synthetic practice card under ${scene.light} lighting, ${scene.evidence === "clear" ? "clear photo" : scene.evidence === "glare" ? "sample obscured by glare" : "reference card obscured"}`} />
+              </div>
+              <div className="photoFooter">
+                <span><ImageIcon size={14} aria-hidden="true" /> Practice card {scene.seed}</span>
+                <button type="button" className="textButton" onClick={() => download(canvas.current.toDataURL("image/png"), `tanker-sample-${scene.seed}.png`)}>
+                  <ArrowDownToLine size={15} aria-hidden="true" /> Save image
+                </button>
+              </div>
             </div>
+            <div className="reader">
+              <div className="readerTop"><ScanLine size={18} aria-hidden="true" /><h3>Live colour reader</h3></div>
+              <div className="readerContent" aria-live="polite" aria-atomic="true">
+                <Decision result={result} comparison={comparison} comparisonLabel={comparisonLabel} expected={expected} error={error} pending={pending}/>
+              </div>
+              <div className="readerActions">
+                <button className="primaryButton" type="button" disabled={pending} onClick={runReader}>
+                  <Play size={16} aria-hidden="true" /> {pending ? "Reading…" : result ? "Read again" : "Read this image"}
+                </button>
+                {result && <div className="resultActions">
+                  {scenarioIndex < SCENARIOS.length - 1 && !custom && <button className="textButton" type="button" onClick={() => chooseScenario(scenarioIndex + 1)}>Try next scenario</button>}
+                  <button className="textButton" type="button" onClick={exportResult}><ArrowDownToLine size={15} aria-hidden="true" /> Export result</button>
+                </div>}
+              </div>
+            </div>
+          </div>
+          <details className="advanced">
+            <summary>Customize the photo</summary>
             <div className="controls">
               <Segments title="Lighting" options={LIGHTS} value={scene.light} onChange={light => update({ light })} disabled={pending}/>
               <Segments title="Photo evidence" options={EVIDENCE} value={scene.evidence} onChange={evidence => update({ evidence })} disabled={pending}/>
             </div>
-          </div>
-          <div className="reader">
-            <div className="readerTop"><Aperture size={18} aria-hidden="true" /><h3>Live colour reader</h3></div>
-            <div className="readerContent" aria-live="polite" aria-atomic="true">
-              <Decision result={result} comparison={comparison} expected={expected} error={error} pending={pending}/>
-            </div>
-            <div className="readerActions">
+            <div className="extraActions">
               <label className="check"><input type="checkbox" checked={compare} disabled={pending} onChange={event => {
+                setCustom(true);
                 setCompare(event.target.checked);
                 resetResults();
-              }} /> Compare with clear daylight</label>
-              <button className="primaryButton" type="button" disabled={pending} onClick={runReader}><Play size={16} aria-hidden="true" /> {pending ? "Reading…" : "Run live reader"}</button>
-              {result && <button className="textButton exportButton" type="button" onClick={exportResult}><ArrowDownToLine size={15} aria-hidden="true" /> Export result</button>}
+              }} /> Compare with a clear daylight photo</label>
+              <button type="button" className="subtleButton" onClick={newSample} disabled={pending}><Plus size={16} aria-hidden="true" /> New sample</button>
             </div>
-          </div>
+          </details>
+          <div className="boundary"><ShieldCheck size={16} aria-hidden="true" /> Practice cards use fictional bands A–D. A reading describes the image only.</div>
         </div>
-        <div className="boundary"><ShieldCheck size={16} aria-hidden="true" /> Fictional colour bands for training. The reader reports what the image shows.</div>
       </section>
-      <section id="benchmark" className="benchmark" aria-labelledby="pilot-title">
-        <div className="sectionHeader"><div><p className="eyebrow">Recorded model evaluation</p><h2 id="pilot-title"><Layers3 size={24} aria-hidden="true" /> The 12-image pilot</h2></div>
+      <section id="benchmark" className="benchmark" aria-labelledby="pilot-title"><div className="benchmarkInner">
+        <div className="sectionHeader"><div><p className="eyebrow">Recorded model evaluation</p><h2 id="pilot-title">What did the AI models see?</h2></div>
           <a className="subtleButton" href={`${REPO}/tree/main/results`}>Raw responses</a></div>
         <Pilot records={records}/>
-      </section>
-      <footer><span>Tanker Bench</span><span>Live inference uses a pixel-based comparator. The pilot report shows saved AI model responses.</span></footer>
+      </div></section>
+      <footer><span>Tanker Bench</span><span>The simulator uses a live pixel reader. Pilot results display the evaluated models’ recorded replies.</span></footer>
     </main>
   </>;
 }

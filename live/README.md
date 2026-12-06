@@ -1,6 +1,6 @@
 # Tanker Water Test Bench web application
 
-A public simulator for the Innodata Visual Task Factory project. The frontend creates training cards with lighting and evidence controls. The deployed reader receives five small RGB patches from the rendered image and returns a band or a retake with a reason. The independent synthetic reference answer stays in the frontend and is used to verify the response. The server does not receive a scene ID, simulated band, expected answer, photo, or user identity for inference.
+A public simulator for the Innodata Visual Task Factory project. The Three.js walkthrough covers delivery, sample capture, and colour comparison. Five guided scenarios lead into the live reader before the saved GPT pilot results. The frontend creates training cards with lighting and evidence controls. The deployed reader receives five small RGB patches from the rendered image and returns a band or a retake with a reason. The independent synthetic reference answer stays in the frontend and is used to verify the response. The server does not receive a scene ID, simulated band, expected answer, photo, or user identity for inference.
 
 The benchmark viewer displays the original 12 synthetic images and two saved GPT responses per image. The live comparator uses colour-distance and visibility checks for this constructed layout. It provides image-reading feedback for fictional practice bands.
 
