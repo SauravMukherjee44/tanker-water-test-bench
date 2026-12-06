@@ -142,6 +142,8 @@ function Pilot({ records }) {
 
 export default function Home() {
   const canvas = useRef(null);
+  const story = useRef(null);
+  const pinnedHero = useRef(null);
   const [scene, setScene] = useState(SCENARIOS[0].scene);
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [custom, setCustom] = useState(false);
@@ -234,8 +236,8 @@ export default function Home() {
       </div>
     </header>
     <main id="top">
-      <section id="story" className="hero" aria-labelledby="main-title">
-        <div className="heroInner">
+      <section ref={story} id="story" className="hero" aria-labelledby="main-title">
+        <div ref={pinnedHero} className="heroInner">
           <div className="intro">
             <p className="eyebrow">Innodata Visual Task Factory</p>
             <h1 id="main-title"><span>Can you read</span><span>the water</span><span className="blueLine">test?</span></h1>
@@ -245,7 +247,7 @@ export default function Home() {
               <a className="subtleButton" href="#benchmark">See pilot results</a>
             </div>
           </div>
-          <TankerScene />
+          <TankerScene storyRef={story} stickyRef={pinnedHero} />
         </div>
       </section>
       <div className="horizon" aria-hidden="true" />

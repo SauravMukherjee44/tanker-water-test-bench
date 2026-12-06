@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Droplets, FlaskConical, MoveHorizontal, Truck } from "lucide-react";
+import { ArrowDown, Droplets, FlaskConical, MoveHorizontal, Truck } from "lucide-react";
+import { CHAPTER_STOPS, PINNED_STORY, scrollProgress, storyFrame } from "../lib/story-timeline.mjs";
 
 const STEPS = [
-  { label: "Delivery", description: "A tanker supplies water after a village interruption.", icon: Truck },
+  { label: "Delivery", description: "The tanker pulls up at the village testing point.", icon: Truck },
   { label: "Take a sample", description: "A volunteer places the prepared sample beside the reference card.", icon: Droplets },
   { label: "Compare colours", description: "The reader matches a band or asks for a clearer photo.", icon: FlaskConical },
 ];
@@ -22,11 +23,6 @@ function buildScene(T, element, control, onReady) {
   const target = new T.Vector3(0, .48, 0);
   const camera = new T.OrthographicCamera(-4, 4, 4, -4, .1, 55);
   const actual = { yaw: .56, zoom: 1, x: 0, y: .48, z: 0 };
-  const frames = [
-    { yaw: .56, zoom: 1, x: 0, y: .48, z: 0 },
-    { yaw: .67, zoom: 1.45, x: 1.43, y: .62, z: -.51 },
-    { yaw: .19, zoom: 1.32, x: 0, y: .24, z: 0 },
-  ];
   const ambient = new T.HemisphereLight(0xffffff, 0x7b8ec7, 2.25);
   scene.add(ambient);
   const key = new T.DirectionalLight(0xfff6ed, 2.65);
@@ -83,7 +79,8 @@ function buildScene(T, element, control, onReady) {
   box(1.62, .033, .66, "metal", 1.87, .05, -.20);
   box(.20, .033, 1.03, "metal", 1.86, .052, .35);
 
-  const truck = group(-.71, .07, .84);
+  const truck = group(-1.66, .07, .84);
+  const wheelParts = [];
   box(2.9, .16, .69, "black", 0, .32, 0, truck);
   box(.83, .72, .81, "blue", .98, .79, 0, truck);
   box(.57, .12, .80, "blue", 1.34, .51, 0, truck);
@@ -95,9 +92,18 @@ function buildScene(T, element, control, onReady) {
     box(.05, .09, .12, "light", 1.61, .52, z * .75, truck);
     box(.13, .03, .1, "black", 1.32, .91, z * 1.17, truck);
     for (const x of [-1.06, -.58, 1.01]) {
-      cyl(.253, .16, "rubber", x, .245, z, truck, 22).rotation.x = Math.PI / 2;
-      cyl(.143, .164, "hub", x, .245, z * 1.012, truck, 22).rotation.x = Math.PI / 2;
-      cyl(.049, .17, "metal", x, .245, z * 1.025, truck, 16).rotation.x = Math.PI / 2;
+      const wheel = new T.Group();
+      wheel.position.set(x, .245, z);
+      truck.add(wheel);
+      wheelParts.push(wheel);
+      cyl(.253, .16, "rubber", 0, 0, 0, wheel, 22).rotation.x = Math.PI / 2;
+      const face = Math.sign(z) * .009;
+      cyl(.143, .164, "hub", 0, 0, face, wheel, 22).rotation.x = Math.PI / 2;
+      cyl(.049, .17, "metal", 0, 0, face * 1.7, wheel, 16).rotation.x = Math.PI / 2;
+      for (let bolt = 0; bolt < 5; bolt++) {
+        const angle = bolt * 2 * Math.PI / 5;
+        sphere(.018, "white", Math.sin(angle) * .093, Math.cos(angle) * .093, Math.sign(z) * .092, wheel);
+      }
     }
   }
   box(.12, .085, .82, "metal", 1.59, .36, 0, truck);
@@ -130,6 +136,8 @@ function buildScene(T, element, control, onReady) {
   box(.14, .043, .11, "water", .46, .73, -.02, station);
   const sample = cyl(.09, .21, "sample", -.22, .86, .10, station, 22);
   cyl(.093, .032, "white", -.22, .972, .10, station, 22);
+  const drop = sphere(.033, "water", .45, .72, .03, station);
+  drop.scale.y = 1.35;
   box(.31, .022, .21, "white", .18, .775, .12, station);
   for (let i = 0; i < 4; i++) box(.046, .007, .11, i > 1 ? "sample" : "ring", .077 + .061 * i, .79, .12, station);
 
@@ -189,7 +197,7 @@ function buildScene(T, element, control, onReady) {
   cyl(.38, .063, "navy", -1.65, .260, -.22, comparator);
   cyl(.31, .42, "white", -1.65, .481, -.22, comparator);
   cyl(.33, .067, "bandC", -1.65, .715, -.22, comparator);
-  const tube = cyl(.22, .064, "bandC", -1.65, .754, -.22, comparator);
+  cyl(.22, .064, "bandC", -1.65, .754, -.22, comparator);
   const outline = part(new T.TorusGeometry(.35, .021, 8, 40), "rim", -1.65, .795, -.22, comparator);
   outline.rotation.x = Math.PI / 2;
   for (const [index, name] of ["A", "B", "C", "D"].entries()) {
@@ -262,30 +270,34 @@ function buildScene(T, element, control, onReady) {
   const viewObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
   viewObserver.observe(element);
   let first = true;
-  const start = performance.now();
-  renderer.setAnimationLoop(now => {
+  renderer.setAnimationLoop(() => {
     if (!visible || document.hidden) return;
-    const next = frames[control.current.step];
-    const time = (now - start) / 1000;
-    const motion = reduced.matches ? 0 : Math.sin(time * .38) * .072;
-    const speed = reduced.matches ? 1 : .068;
-    actual.yaw += (next.yaw + control.current.drag + motion - actual.yaw) * speed;
+    const chapter = storyFrame(control.current.progress);
+    const next = chapter.camera;
+    const speed = reduced.matches ? 1 : .12;
+    actual.yaw += (next.yaw + control.current.drag - actual.yaw) * speed;
     for (const name of ["zoom", "x", "y", "z"]) actual[name] += (next[name] - actual[name]) * speed;
     target.set(actual.x, actual.y, actual.z);
     camera.zoom = actual.zoom;
     camera.position.set(target.x + Math.sin(actual.yaw) * 11, target.y + 8.7, target.z + Math.cos(actual.yaw) * 11);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
-    assembled.visible = control.current.step !== 2;
-    comparator.visible = control.current.step === 2;
-    canopy.forEach(piece => { piece.visible = control.current.step !== 1; });
-    trace.position.copy(route.getPoint(reduced.matches ? .65 : ((time + 4) % 4) / 4));
-    tube.scale.setScalar(1 + (reduced.matches ? 0 : .027 * Math.sin(time * 3)));
-    markers.forEach((marker, i) => {
-      marker.visible = i === control.current.step;
-      marker.scale.setScalar(1 + (reduced.matches ? 0 : .12 * Math.sin(time * 3.6)));
-    });
-    sample.scale.y = control.current.step === 2 ? 1.02 : 1;
+
+    const distance = chapter.drive * 1.86;
+    truck.position.x = -1.66 + distance;
+    wheelParts.forEach(wheel => { wheel.rotation.z = -distance / .253; });
+    assembled.visible = chapter.step !== 2;
+    comparator.visible = chapter.step === 2;
+    canopy.forEach(piece => { piece.visible = chapter.step !== 1; });
+    trace.position.copy(route.getPoint(chapter.flow));
+    const sampleHeight = .35 + .65 * chapter.fill;
+    sample.scale.y = sampleHeight;
+    sample.position.y = .755 + .105 * sampleHeight;
+    drop.visible = chapter.step === 1;
+    drop.position.y = .72 - .30 * chapter.fill;
+    markers[0].position.x = truck.position.x + .57;
+    markers.forEach((marker, i) => { marker.visible = i === chapter.step; });
+    renderer.domElement.style.opacity = String(reduced.matches ? 1 : chapter.sceneOpacity);
     renderer.render(scene, camera);
     if (first) { first = false; onReady(); }
   });
@@ -303,9 +315,10 @@ function buildScene(T, element, control, onReady) {
   };
 }
 
-export function TankerScene() {
+export function TankerScene({ storyRef, stickyRef }) {
   const mount = useRef(null);
-  const control = useRef({ step: 0, drag: 0, start: null });
+  const meter = useRef(null);
+  const control = useRef({ progress: 0, drag: 0, start: null, manualY: null });
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -317,10 +330,58 @@ export function TankerScene() {
     return () => { stopped = true; cleanup?.(); };
   }, []);
 
+  function setProgress(progress) {
+    control.current.progress = progress;
+    if (meter.current) meter.current.value = Math.round(progress * 100);
+    setActive(storyFrame(progress).step);
+  }
+
+  useEffect(() => {
+    const pinned = window.matchMedia(PINNED_STORY);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let tick = 0;
+    function measure() {
+      tick = 0;
+      if (reduced.matches || !storyRef.current || !stickyRef.current || !mount.current) return;
+      const manualY = control.current.manualY;
+      if (manualY !== null && Math.abs(window.scrollY - manualY) < 25) return;
+      control.current.manualY = null;
+      const story = storyRef.current.getBoundingClientRect();
+      const canvas = mount.current.getBoundingClientRect();
+      setProgress(scrollProgress({
+        pinned: pinned.matches, storyTop: story.top, storyHeight: story.height,
+        stickyHeight: stickyRef.current.offsetHeight, canvasTop: canvas.top,
+        canvasHeight: canvas.height, viewportHeight: window.innerHeight,
+      }));
+    }
+    function queue() {
+      if (!tick) tick = window.requestAnimationFrame(measure);
+    }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    reduced.addEventListener("change", queue);
+    measure();
+    return () => {
+      window.cancelAnimationFrame(tick);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      reduced.removeEventListener("change", queue);
+    };
+  }, [storyRef, stickyRef]);
+
   function select(index) {
-    control.current.step = index;
+    const progress = CHAPTER_STOPS[index];
     control.current.drag = 0;
-    setActive(index);
+    const story = storyRef.current;
+    const sticky = stickyRef.current;
+    if (story && sticky && window.matchMedia(PINNED_STORY).matches) {
+      const rect = story.getBoundingClientRect();
+      const y = window.scrollY + rect.top + progress * (rect.height - sticky.offsetHeight);
+      window.scrollTo({ top: y, behavior: "smooth" });
+    } else {
+      control.current.manualY = window.scrollY;
+      setProgress(progress);
+    }
   }
   const ActiveIcon = STEPS[active].icon;
   return <figure className={`sceneFigure ${ready ? "sceneReady" : ""}`}>
@@ -343,6 +404,10 @@ export function TankerScene() {
       {ready && <div className="orbitHint"><MoveHorizontal size={15} aria-hidden="true" /> Drag to rotate</div>}
     </div>
     <figcaption className="sceneCaption">
+      <div className="storyProgress">
+        <span className="scrollHint"><ArrowDown size={14} aria-hidden="true" />Scroll to move the tanker</span>
+        <progress ref={meter} max="100" aria-label="Tanker story progress" />
+      </div>
       <div className="sceneSteps" aria-label="Village workflow steps">
         {STEPS.map(({label, icon: Icon}, index) => <button aria-pressed={active === index} key={label} onClick={() => select(index)} type="button">
           <Icon size={16} aria-hidden="true" />{label}

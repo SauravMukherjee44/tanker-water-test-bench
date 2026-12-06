@@ -168,3 +168,15 @@ h1{font-size:clamp(2.96rem,14vw,5.1rem)}.sceneStage{min-height:273px}.sceneSteps
 .scenarioStory{display:block}.caseCounter{display:block;margin-top:4px}.scenarioStory h3{font-size:20px}.scenarioStory p{font-size:15px}.controls{grid-template-columns:1fr}
 .caseLayout{grid-template-columns:1fr}.casePicker{grid-column:auto}.benchmark{padding:39px 0}.sectionHeader h2{font-size:2.0rem}.sectionHeader .eyebrow{font-size:11px}.sectionHeader{align-items:start}.sectionHeader>.subtleButton{min-height:38px;font-size:13px;padding:6px 9px}.pilotMetric,.pilotNote{padding:12px}.pilotMetric .modelName{font-size:12px}footer{flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner{animation:none}}
+
+.storyProgress{display:grid;grid-template-columns:auto minmax(100px,1fr);align-items:center;gap:14px;margin:0 0 8px}
+.scrollHint{display:inline-flex;align-items:center;gap:6px;color:var(--blue-dark);font:500 12px/1.4 var(--mono)}
+.storyProgress progress{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:999px;background:#dce5fc;overflow:hidden;accent-color:var(--blue)}
+.storyProgress progress::-webkit-progress-bar{border-radius:999px;background:#dce5fc}
+.storyProgress progress::-webkit-progress-value{border-radius:999px;background:var(--blue)}
+.storyProgress progress::-moz-progress-bar{border-radius:999px;background:var(--blue)}
+@media(min-width:766px) and (min-height:710px) and (prefers-reduced-motion:no-preference){
+  .hero{min-height:calc(100svh + 95svh)}
+  .heroInner{position:sticky;top:0;min-height:100svh;padding-block:24px}
+}
+@media(prefers-reduced-motion:reduce){.scrollHint{display:none}.storyProgress{grid-template-columns:1fr}}
