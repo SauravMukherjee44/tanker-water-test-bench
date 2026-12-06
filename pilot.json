@@ -1,0 +1,134 @@
+[
+  {
+    "id": "test-01",
+    "pair": 1,
+    "variant": 1,
+    "contrast": "lighting",
+    "lighting": "day",
+    "image": "images/test-01.png",
+    "expected": "A",
+    "reason": "matched",
+    "sha256": "38553c3ed0bd393e6f32407a0da580904ce34dd1d7b964aa2db4ec90b0333ef7"
+  },
+  {
+    "id": "test-02",
+    "pair": 1,
+    "variant": 2,
+    "contrast": "lighting",
+    "lighting": "warm",
+    "image": "images/test-02.png",
+    "expected": "A",
+    "reason": "matched",
+    "sha256": "14eb953f04e052be40c07de9e2e59c0bcbd8c1331001743b46441d8ea311d64d"
+  },
+  {
+    "id": "test-03",
+    "pair": 2,
+    "variant": 1,
+    "contrast": "lighting",
+    "lighting": "day",
+    "image": "images/test-03.png",
+    "expected": "C",
+    "reason": "matched",
+    "sha256": "ec6ac069ae0fbd8b1c80e98a3428c7b11fec7d30f4bb644177c3ec2dbe5323b3"
+  },
+  {
+    "id": "test-04",
+    "pair": 2,
+    "variant": 2,
+    "contrast": "lighting",
+    "lighting": "cool",
+    "image": "images/test-04.png",
+    "expected": "C",
+    "reason": "matched",
+    "sha256": "7ba6d51e2c6333b0a5eeb302518f8fb2e792f2355fb047f705d897d340dd669b"
+  },
+  {
+    "id": "test-05",
+    "pair": 3,
+    "variant": 1,
+    "contrast": "reading",
+    "lighting": "day",
+    "image": "images/test-05.png",
+    "expected": "B",
+    "reason": "matched",
+    "sha256": "d6d28868d03ae9e85350adf7ce975651c168a7e281d32ec3724280edcbf27793"
+  },
+  {
+    "id": "test-06",
+    "pair": 3,
+    "variant": 2,
+    "contrast": "reading",
+    "lighting": "day",
+    "image": "images/test-06.png",
+    "expected": "C",
+    "reason": "matched",
+    "sha256": "fa1d9504f1d78ac36aab3d774a81904ddef28be5b97b6c97700486555ded1a61"
+  },
+  {
+    "id": "test-07",
+    "pair": 4,
+    "variant": 1,
+    "contrast": "reading",
+    "lighting": "warm",
+    "image": "images/test-07.png",
+    "expected": "D",
+    "reason": "matched",
+    "sha256": "0c3519c571883473a8ebe3d58ae9535475709452e94af46f9bc212043cdfb5fd"
+  },
+  {
+    "id": "test-08",
+    "pair": 4,
+    "variant": 2,
+    "contrast": "reading",
+    "lighting": "warm",
+    "image": "images/test-08.png",
+    "expected": "B",
+    "reason": "matched",
+    "sha256": "0183cf16d6fd600f1457354bd0591f1c55d84ab557533e94f7f81a6acdaa1b5d"
+  },
+  {
+    "id": "test-09",
+    "pair": 5,
+    "variant": 1,
+    "contrast": "visibility",
+    "lighting": "day",
+    "image": "images/test-09.png",
+    "expected": "C",
+    "reason": "matched",
+    "sha256": "fdf3185c028f4be469eb1fc7a115b99490b2fa4dccf2dadbeb959521ae0fe1ac"
+  },
+  {
+    "id": "test-10",
+    "pair": 5,
+    "variant": 2,
+    "contrast": "visibility",
+    "lighting": "day",
+    "image": "images/test-10.png",
+    "expected": "RETAKE",
+    "reason": "sample_obscured",
+    "sha256": "8f0d61ce7bf1d4f123edb4dfc2fcbad6966b15cfdc95a616ab01b300741dedd0"
+  },
+  {
+    "id": "test-11",
+    "pair": 6,
+    "variant": 1,
+    "contrast": "visibility",
+    "lighting": "cool",
+    "image": "images/test-11.png",
+    "expected": "A",
+    "reason": "matched",
+    "sha256": "8f26c7d78e1a617fdeaa13256ea7ab6cfaf182615ba3a94c81667fdc827120d3"
+  },
+  {
+    "id": "test-12",
+    "pair": 6,
+    "variant": 2,
+    "contrast": "visibility",
+    "lighting": "cool",
+    "image": "images/test-12.png",
+    "expected": "RETAKE",
+    "reason": "reference_obscured",
+    "sha256": "eb107a864093fc42665bd056315b5184fc9b987aad14eaef7038b7e9d952272b"
+  }
+]

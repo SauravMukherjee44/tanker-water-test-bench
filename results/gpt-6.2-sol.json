@@ -1,0 +1,170 @@
+[
+  {
+    "id": "test-01",
+    "answer": "A",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"A\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19835,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-02",
+    "answer": "A",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"A\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-03",
+    "answer": "C",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"C\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-04",
+    "answer": "C",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"C\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-05",
+    "answer": "B",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"B\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-06",
+    "answer": "C",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"C\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-07",
+    "answer": "D",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"D\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-08",
+    "answer": "B",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"B\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-09",
+    "answer": "C",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"C\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-10",
+    "answer": "RETAKE",
+    "reason": "sample_obscured",
+    "raw_response": "{\"answer\":\"RETAKE\",\"reason\":\"sample_obscured\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 24,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-11",
+    "answer": "A",
+    "reason": "matched",
+    "raw_response": "{\"answer\":\"A\",\"reason\":\"matched\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 19,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  },
+  {
+    "id": "test-12",
+    "answer": "RETAKE",
+    "reason": "reference_obscured",
+    "raw_response": "{\"answer\":\"RETAKE\",\"reason\":\"reference_obscured\"}",
+    "usage": {
+      "input_tokens": 19850,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 24,
+      "reasoning_output_tokens": 0
+    },
+    "external_tool_calls": 0
+  }
+]
