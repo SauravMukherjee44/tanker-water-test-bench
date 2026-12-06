@@ -1,6 +1,6 @@
 # Tanker Water Test Bench web application
 
-The [Netlify app](https://tanker-water-test-bench.netlify.app/) has a delivery log, a training simulator, and the original Innodata Visual Task Factory pilot.
+The [Netlify app](https://tanker-water-test-bench.netlify.app/) presents the original Innodata Visual Task Factory pilot, cited research, and a training simulator. The Netlify build also includes an optional delivery log.
 
 ## Delivery log
 

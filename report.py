@@ -1,4 +1,5 @@
 """Render a static report with verified model scores and all image evidence."""
+import argparse
 from html import escape
 import json
 
@@ -60,5 +61,51 @@ select{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:
     )
 
 
+def verify_saved_scores():
+    for model in MODEL_IDS:
+        observed = score(json.loads((RESULTS / f"{model}.json").read_text()))
+        recorded = json.loads((RESULTS / f"{model}-score.json").read_text())
+        if observed != recorded:
+            raise ValueError(f"Scores differ from the archived report for {model}")
+        print(
+            f"{model}: {observed['correct']}/{observed['cases']} images, "
+            f"{observed['readable_correct']}/{observed['readable_cases']} readable, "
+            f"{observed['retake_correct']}/{observed['retake_cases']} retakes, "
+            f"{observed['pairs_correct']}/{observed['pairs']} pairs, "
+            f"{observed['reasons_correct']}/{observed['cases']} reasons, "
+            f"{observed['unreadable_guesses']} guesses on obscured images"
+        )
+
+
+def export_web():
+    cases = check()
+    raw = {model: json.loads((RESULTS / f"{model}.json").read_text()) for model in MODEL_IDS}
+    for rows in raw.values():
+        score(rows)
+    lookup = {model: {row["id"]: row for row in rows} for model, rows in raw.items()}
+    web_cases = [
+        {
+            **case,
+            "answers": {model: {key: lookup[model][case["id"]][key]
+                                for key in ("answer", "reason", "raw_response")}
+                        for model in MODEL_IDS},
+        }
+        for case in cases
+    ]
+    (ROOT / "live" / "public" / "pilot" / "results.json").write_text(
+        json.dumps(web_cases, indent=2) + "\n"
+    )
+
+
 if __name__ == "__main__":
-    build()
+    cli = argparse.ArgumentParser()
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--verify", action="store_true", help="Recompute and verify both saved score sheets")
+    mode.add_argument("--web", action="store_true", help="Refresh the public site's recorded evidence JSON")
+    args = cli.parse_args()
+    if args.verify:
+        verify_saved_scores()
+    elif args.web:
+        export_web()
+    else:
+        build()

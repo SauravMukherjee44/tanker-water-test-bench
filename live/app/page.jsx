@@ -3,16 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Aperture, ArrowDownToLine, CircleCheck, CloudSun, Droplets, FlaskConical, Focus,
-  ClipboardList, CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ScanLine, ShieldCheck, Sun, TriangleAlert,
+  CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ScanLine, ShieldCheck, Sun, TriangleAlert,
 } from "lucide-react";
 import { collectPatches, drawCard, HEIGHT, WIDTH } from "../lib/card.mjs";
 import { BANDS } from "../lib/reader.mjs";
 import { SCENARIOS } from "../lib/scenarios.mjs";
 import { TankerScene } from "../components/tanker-scene";
-import { DeliveryLog } from "../components/delivery-log";
+import { answerLabel, Benchmark, EvidenceHero, Research, REPO } from "../components/pilot-evidence";
 
-const REPO = "https://github.com/SauravMukherjee44/tanker-water-test-bench";
-const MODELS = ["gpt-6.2-sol", "gpt-6.1-terra"];
 const SCENE_ICONS = [Sun, CloudSun, Droplets, Aperture, Layers3];
 const LIGHTS = [
   { value: "daylight", label: "Daylight", icon: Sun },
@@ -30,12 +28,6 @@ const REASONS = {
   reference_obscured: "The reference swatches are obscured. Retake with the full card in frame.",
   uncertain_match: "The nearest swatch is too close to another candidate or too far from the sample.",
 };
-const FAMILY_LABELS = { lighting: "Lighting change", reading: "Sample change", visibility: "Obscured evidence" };
-
-function answerLabel(answer) {
-  return answer === "RETAKE" ? "Retake photo" : `Band ${answer}`;
-}
-
 function Segments({ title, options, value, onChange, disabled }) {
   return <fieldset className="controlGroup" disabled={disabled}>
     <legend>{title}</legend>
@@ -92,56 +84,7 @@ function Decision({ result, comparison, comparisonLabel, expected, error, pendin
   </>;
 }
 
-function Pilot({ records }) {
-  const [family, setFamily] = useState("");
-  const [caseId, setCaseId] = useState("test-10");
-  if (!records) return <p className="neutralText">Loading the saved comparisons…</p>;
-  if (records.length === 0) return <p className="neutralText">The saved results are available in the <a href={`${REPO}/tree/main/results`}>source repository</a>.</p>;
-  const visible = records.filter(record => !family || record.contrast === family);
-  const selected = visible.find(record => record.id === caseId) ?? visible[0];
-  return <>
-    <div className="pilotSummary">
-      {MODELS.map(model => {
-        const correct = records.filter(record => record.answers[model].answer === record.expected).length;
-        const obscured = records.filter(record => record.expected === "RETAKE");
-        const retakes = obscured.filter(record => record.answers[model].answer === "RETAKE").length;
-        return <div key={model} className="pilotMetric">
-          <span className="modelName">{model}</span><strong>{correct}<span>/{records.length}</span></strong>
-          <span>correct images · {retakes}/{obscured.length} retakes</span>
-        </div>;
-      })}
-      <div className="pilotNote"><ShieldCheck size={20} /><p>These are saved responses from the controlled 12-image pilot. Both models completed all six pairs. The images use a single synthetic card layout.</p></div>
-    </div>
-    <div className="caseLayout">
-      <div className="casePicker">
-        <label htmlFor="family">Test family</label>
-        <div className="selectWrap"><select id="family" value={family} onChange={event => setFamily(event.target.value)}>
-          <option value="">All 12 images</option>
-          {Object.entries(FAMILY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select></div>
-        <div className="caseButtons">
-          {visible.map(record => <button type="button" key={record.id} aria-pressed={selected.id === record.id}
-            onClick={() => setCaseId(record.id)}>{record.id.replace("test-", "")}</button>)}
-        </div>
-        <span className="caseMeta">{FAMILY_LABELS[selected.contrast]} · pair {selected.pair}</span>
-      </div>
-      <div className="casePhoto">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/pilot/${selected.id}.png`} width={960} height={620} alt={`Synthetic benchmark card ${selected.id} under ${selected.lighting} lighting`} loading="lazy" />
-      </div>
-      <div className="caseAnswers">
-        <p className="resultLabel">Recorded answers</p>
-        <dl>
-          <div><dt>Reference</dt><dd>{answerLabel(selected.expected)}</dd></div>
-          {MODELS.map(model => <div key={model}><dt>{model}</dt><dd>{answerLabel(selected.answers[model].answer)}</dd></div>)}
-        </dl>
-        <a href={`${REPO}/blob/main/results/summary.md`}>See the full score sheet</a>
-      </div>
-    </div>
-  </>;
-}
-
-export default function Home({ fieldLog = false } = {}) {
+export default function Home({ deliveryLog } = {}) {
   const canvas = useRef(null);
   const story = useRef(null);
   const pinnedHero = useRef(null);
@@ -232,36 +175,18 @@ export default function Home({ fieldLog = false } = {}) {
     <header className="topBar">
       <div className="topContents">
         <a className="brand" href="#top"><span className="brandIcon"><Droplets size={20} /></span><span>Tanker Bench</span></a>
-        <nav aria-label="Main navigation">{fieldLog ? <a className="deliveryNav" href="#delivery">Delivery log</a> : <a href="#story">How it works</a>}<a href="#simulator">Simulator</a><a href="#benchmark">Pilot results</a></nav>
+        <nav className="evidenceNav" aria-label="Main navigation"><a href="#benchmark">Results</a><a href="#research">Research</a><a href="#simulator">Simulator</a></nav>
         <a className="sourceLink" href={REPO} aria-label="Source code"><CodeXml size={17} aria-hidden="true" /><span>Source code</span></a>
       </div>
     </header>
     <main id="top">
-      <section ref={story} id="story" className="hero" aria-labelledby="main-title">
-        <div ref={pinnedHero} className="heroInner">
-          <div className="intro">
-            <p className="eyebrow">{fieldLog ? "Field log for shared water deliveries" : "Innodata Visual Task Factory"}</p>
-            <h1 id="main-title" className={fieldLog ? "deliveryHeroTitle" : undefined}>{fieldLog ? <><span>Every tanker.</span><span className="blueLine">On record.</span></> : <><span>Can you read</span><span>the water</span><span className="blueLine">test?</span></>}</h1>
-            <p className="introText">{fieldLog ? "Log the arrival, attach the test-kit photo and observed reading, then give the next person a record to act on." : "When a village relies on tanker water, a field worker compares a sample with a colour card. Try reading the test when the light changes or part of the photo is hidden."}</p>
-            <div className="introActions">
-              {fieldLog ? <>
-                <a className="primaryButton" href="#delivery"><ClipboardList aria-hidden="true" size={17} /> Open delivery log</a>
-                <a className="subtleButton" href="#simulator"><Play aria-hidden="true" size={15} /> Try the simulator</a>
-              </> : <>
-                <a className="primaryButton" href="#simulator"><Play aria-hidden="true" size={16} /> Try the simulation</a>
-                <a className="subtleButton" href="#benchmark">See pilot results</a>
-              </>}
-            </div>
-          </div>
-          <TankerScene storyRef={story} stickyRef={pinnedHero} />
-        </div>
-      </section>
-      <div className="horizon" aria-hidden="true" />
-      {fieldLog && <DeliveryLog />}
+      <EvidenceHero records={records} />
+      <Benchmark records={records} />
+      <Research />
       <section id="simulator" className="labSection" aria-labelledby="sim-title">
         <div className="labIntro">
-          <div><p className="eyebrow">Interactive field test</p><h2 id="sim-title">Try the test yourself</h2></div>
-          <p>Choose a scenario, look at the sample, then run the reader. It returns a matching band or tells you why the photo needs a retake.</p>
+          <div><p className="eyebrow">Interactive simulator</p><h2 id="sim-title">Test the live reader</h2></div>
+          <p>Choose a practice scenario and run the live pixel reader. It checks a generated image against its reference answer and shows the exact result.</p>
         </div>
         <div className="lab">
           <div className="scenarioPicker" aria-label="Practice scenarios">
@@ -324,12 +249,19 @@ export default function Home({ fieldLog = false } = {}) {
           <div className="boundary"><ShieldCheck size={16} aria-hidden="true" /> Practice cards use fictional bands A–D. A reading describes the image only.</div>
         </div>
       </section>
-      <section id="benchmark" className="benchmark" aria-labelledby="pilot-title"><div className="benchmarkInner">
-        <div className="sectionHeader"><div><p className="eyebrow">Recorded model evaluation</p><h2 id="pilot-title">What did the AI models see?</h2></div>
-          <a className="subtleButton" href={`${REPO}/tree/main/results`}>Raw responses</a></div>
-        <Pilot records={records}/>
-      </div></section>
-      <footer><span>Tanker Bench</span><span>The simulator uses a live pixel reader. Pilot results display the evaluated models’ recorded replies.</span></footer>
+      <section ref={story} id="story" className="hero workflowStory" aria-labelledby="workflow-title">
+        <div ref={pinnedHero} className="heroInner">
+          <div className="intro">
+            <p className="eyebrow">Field workflow</p>
+            <h2 id="workflow-title">From arrival to field test</h2>
+            <p className="introText">Follow the tanker, inspect the sample, then compare it with the test card.</p>
+            {deliveryLog && <div className="introActions"><a className="subtleButton" href="#delivery">Open the delivery log</a></div>}
+          </div>
+          <TankerScene storyRef={story} stickyRef={pinnedHero} />
+        </div>
+      </section>
+      {deliveryLog}
+      <footer><span>Tanker Water Test Bench</span><a href={REPO}>Read the source and reproduction steps</a></footer>
     </main>
   </>;
 }

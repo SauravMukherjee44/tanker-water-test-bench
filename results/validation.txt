@@ -1,0 +1,11 @@
+test_locks_and_intended_pair_behaviour (test_pilot.PilotTests.test_locks_and_intended_pair_behaviour) ... ok
+test_pixel_check_follows_the_rendered_sample (test_pilot.PilotTests.test_pixel_check_follows_the_rendered_sample) ... ok
+test_wrong_guesses_and_missing_results (test_pilot.PilotTests.test_wrong_guesses_and_missing_results) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.466s
+
+OK
+12 locked images and pixel-derived answers verified
+gpt-6.2-sol: 12/12 images, 10/10 readable, 2/2 retakes, 6/6 pairs, 12/12 reasons, 0 guesses on obscured images
+gpt-6.1-terra: 12/12 images, 10/10 readable, 2/2 retakes, 6/6 pairs, 12/12 reasons, 0 guesses on obscured images

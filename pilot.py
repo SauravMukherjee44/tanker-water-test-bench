@@ -97,6 +97,23 @@ def generate():
     check()
 
 
+def verify_card_pixels(image):
+    """Read five interior patches from the rendered PNG's fixed card layout."""
+    def patch(x):
+        pixels = list(image.crop((x - 4, 331, x + 5, 340)).getdata())
+        return tuple(round(sum(pixel[channel] for pixel in pixels) / len(pixels)) for channel in range(3))
+
+    sample = patch(195)
+    references = tuple(patch(x) for x in (454, 565, 674, 784))
+    if len(set(references)) == 1:
+        return "RETAKE", "reference_obscured"
+    if min(sample) >= 250:
+        return "RETAKE", "sample_obscured"
+    if len(set(references)) != 4 or sample not in references:
+        raise ValueError("The rendered card does not have an unambiguous band")
+    return "ABCD"[references.index(sample)], "matched"
+
+
 def check():
     if digest(MANIFEST) != LOCK.read_text().split()[0]:
         raise ValueError("Answer key checksum mismatch")
@@ -104,8 +121,12 @@ def check():
     if len(cases) != 12 or len({case["sha256"] for case in cases}) != 12:
         raise ValueError("Expected 12 unique images")
     for case in cases:
-        if digest(ROOT / case["image"]) != case["sha256"]:
+        path = ROOT / case["image"]
+        if digest(path) != case["sha256"]:
             raise ValueError(f"Image checksum mismatch for {case['id']}")
+        with Image.open(path) as image:
+            if verify_card_pixels(image) != (case["expected"], case["reason"]):
+                raise ValueError(f"Pixel evidence disagrees with the reference for {case['id']}")
     return cases
 
 
@@ -151,7 +172,7 @@ if __name__ == "__main__":
     if args.action == "generate":
         generate()
     elif args.action == "check":
-        print(f"{len(check())} locked images and answers verified")
+        print(f"{len(check())} locked images and pixel-derived answers verified")
     else:
         if args.responses is None:
             cli.error("score requires the model response JSON file")
