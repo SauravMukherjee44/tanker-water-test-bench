@@ -175,7 +175,12 @@ export default function Home({ deliveryLog } = {}) {
     <header className="topBar">
       <div className="topContents">
         <a className="brand" href="#top"><span className="brandIcon"><Droplets size={20} /></span><span>Tanker Bench</span></a>
-        <nav className="evidenceNav" aria-label="Main navigation"><a href="#benchmark">Results</a><a href="#research">Research</a><a href="#simulator">Simulator</a></nav>
+        <nav className="evidenceNav" aria-label="Main navigation">
+          <a href="#benchmark">Results</a>
+          <a href="#research">Research</a>
+          <a href="#story">3D walkthrough</a>
+          <a href="#simulator">Simulator</a>
+        </nav>
         <a className="sourceLink" href={REPO} aria-label="Source code"><CodeXml size={17} aria-hidden="true" /><span>Source code</span></a>
       </div>
     </header>
@@ -183,6 +188,17 @@ export default function Home({ deliveryLog } = {}) {
       <EvidenceHero records={records} />
       <Benchmark records={records} />
       <Research />
+      <section ref={story} id="story" className="hero workflowStory" aria-labelledby="workflow-title">
+        <div ref={pinnedHero} className="heroInner">
+          <div className="intro">
+            <p className="eyebrow">Field workflow</p>
+            <h2 id="workflow-title">3D tanker walkthrough</h2>
+            <p className="introText">Scroll to follow the tanker from arrival through sampling and colour comparison, or select a step below the scene.</p>
+            {deliveryLog && <div className="introActions"><a className="subtleButton" href="#delivery">Open the delivery log</a></div>}
+          </div>
+          <TankerScene storyRef={story} stickyRef={pinnedHero} />
+        </div>
+      </section>
       <section id="simulator" className="labSection" aria-labelledby="sim-title">
         <div className="labIntro">
           <div><p className="eyebrow">Interactive simulator</p><h2 id="sim-title">Test the live reader</h2></div>
@@ -247,17 +263,6 @@ export default function Home({ deliveryLog } = {}) {
             </div>
           </details>
           <div className="boundary"><ShieldCheck size={16} aria-hidden="true" /> Practice cards use fictional bands A–D. A reading describes the image only.</div>
-        </div>
-      </section>
-      <section ref={story} id="story" className="hero workflowStory" aria-labelledby="workflow-title">
-        <div ref={pinnedHero} className="heroInner">
-          <div className="intro">
-            <p className="eyebrow">Field workflow</p>
-            <h2 id="workflow-title">From arrival to field test</h2>
-            <p className="introText">Follow the tanker, inspect the sample, then compare it with the test card.</p>
-            {deliveryLog && <div className="introActions"><a className="subtleButton" href="#delivery">Open the delivery log</a></div>}
-          </div>
-          <TankerScene storyRef={story} stickyRef={pinnedHero} />
         </div>
       </section>
       {deliveryLog}

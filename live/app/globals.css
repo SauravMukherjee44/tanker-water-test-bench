@@ -342,3 +342,8 @@ footer{flex-direction:column;gap:5px}}
   .heroScores strong{font-size:1.45rem}
   .heroScores span{font-size:12px}
 }
+@media(max-width:520px){
+  .topContents{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;height:auto;padding-block:9px}
+  .topContents .sourceLink{grid-column:2;grid-row:1}
+  .evidenceNav{grid-column:1/-1;grid-row:2;gap:10px 14px;flex-wrap:wrap;min-height:27px}
+}
