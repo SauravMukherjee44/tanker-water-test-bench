@@ -6,6 +6,12 @@ A tanker arrives while a village's regular water supply is disrupted. A trained 
 
 The 12 images are synthetic training illustrations. The A–D bands are fictional and have no concentration values. Results measure visual reading on this pilot. Operational use would require a supervised study on real kit photographs and comparison against independent measurements.
 
+## Live prototype
+
+[Open the public simulator](https://tanker-water-test-bench.salty-rhino-7550.chatgpt.site)
+
+Generate a card, change the lighting or hide the evidence, and run the live reader. The frontend sends RGB patches from the rendered canvas to a stateless Worker API. The separate pilot view uses the original 12 images and recorded model replies. See [the web application source](live/README.md) for its request format and local commands.
+
 ## View the evidence
 
 - [Per-image decisions and exact scores](results/summary.md)

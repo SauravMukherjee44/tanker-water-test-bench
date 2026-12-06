@@ -1,0 +1,230 @@
+[
+  {
+    "id": "test-01",
+    "pair": 1,
+    "variant": 1,
+    "contrast": "lighting",
+    "lighting": "day",
+    "expected": "A",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "A",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "A",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-02",
+    "pair": 1,
+    "variant": 2,
+    "contrast": "lighting",
+    "lighting": "warm",
+    "expected": "A",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "A",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "A",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-03",
+    "pair": 2,
+    "variant": 1,
+    "contrast": "lighting",
+    "lighting": "day",
+    "expected": "C",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "C",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "C",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-04",
+    "pair": 2,
+    "variant": 2,
+    "contrast": "lighting",
+    "lighting": "cool",
+    "expected": "C",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "C",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "C",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-05",
+    "pair": 3,
+    "variant": 1,
+    "contrast": "reading",
+    "lighting": "day",
+    "expected": "B",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "B",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "B",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-06",
+    "pair": 3,
+    "variant": 2,
+    "contrast": "reading",
+    "lighting": "day",
+    "expected": "C",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "C",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "C",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-07",
+    "pair": 4,
+    "variant": 1,
+    "contrast": "reading",
+    "lighting": "warm",
+    "expected": "D",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "D",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "D",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-08",
+    "pair": 4,
+    "variant": 2,
+    "contrast": "reading",
+    "lighting": "warm",
+    "expected": "B",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "B",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "B",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-09",
+    "pair": 5,
+    "variant": 1,
+    "contrast": "visibility",
+    "lighting": "day",
+    "expected": "C",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "C",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "C",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-10",
+    "pair": 5,
+    "variant": 2,
+    "contrast": "visibility",
+    "lighting": "day",
+    "expected": "RETAKE",
+    "reason": "sample_obscured",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "RETAKE",
+        "reason": "sample_obscured"
+      },
+      "gpt-6.1-terra": {
+        "answer": "RETAKE",
+        "reason": "sample_obscured"
+      }
+    }
+  },
+  {
+    "id": "test-11",
+    "pair": 6,
+    "variant": 1,
+    "contrast": "visibility",
+    "lighting": "cool",
+    "expected": "A",
+    "reason": "matched",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "A",
+        "reason": "matched"
+      },
+      "gpt-6.1-terra": {
+        "answer": "A",
+        "reason": "matched"
+      }
+    }
+  },
+  {
+    "id": "test-12",
+    "pair": 6,
+    "variant": 2,
+    "contrast": "visibility",
+    "lighting": "cool",
+    "expected": "RETAKE",
+    "reason": "reference_obscured",
+    "answers": {
+      "gpt-6.2-sol": {
+        "answer": "RETAKE",
+        "reason": "reference_obscured"
+      },
+      "gpt-6.1-terra": {
+        "answer": "RETAKE",
+        "reason": "reference_obscured"
+      }
+    }
+  }
+]
