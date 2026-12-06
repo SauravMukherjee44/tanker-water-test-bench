@@ -20,7 +20,7 @@ The public site shows both model scorecards, all 12 evaluated inputs and paired 
 - [Pilot images](images)
 - [Locked question and answer manifest](pilot.json)
 - [Model responses and metrics](results)
-- [Original simulator and benchmark walkthrough](https://github.com/SauravMukherjee44/tanker-water-test-bench/releases/download/innodata-pilot/tanker-water-walkthrough.mp4)
+- [Narrated live Netlify demo (1:50)](https://github.com/SauravMukherjee44/tanker-water-test-bench/releases/download/innodata-pilot/tanker-water-netlify-demo.mp4)
 
 ## Reproduce
 

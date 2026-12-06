@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowDownToLine, CircleCheck, FlaskConical, Play, ScanLine, TriangleAlert } from "lucide-react";
 
 export const REPO = "https://github.com/SauravMukherjee44/tanker-water-test-bench";
-const VIDEO = `${REPO}/releases/download/innodata-pilot/tanker-water-walkthrough.mp4`;
+const VIDEO = `${REPO}/releases/download/innodata-pilot/tanker-water-netlify-demo.mp4`;
 const MODELS = ["gpt-6.2-sol", "gpt-6.1-terra"];
 const FAMILIES = {
   lighting: ["Lighting change", "The same band should survive a shared warm or cool cast."],
