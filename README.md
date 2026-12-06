@@ -6,11 +6,13 @@ A tanker arrives while a village's regular water supply is disrupted. A trained 
 
 The 12 images are synthetic training illustrations. The A–D bands are fictional and have no concentration values. Results measure visual reading on this pilot. Operational use would require a supervised study on real kit photographs and comparison against independent measurements.
 
-## Live prototype
+## Live app
 
-[Open the public simulator](https://tanker-water-test-bench.salty-rhino-7550.chatgpt.site)
+[Open the delivery log and simulator on Netlify](https://tanker-water-test-bench.netlify.app/)
 
-Explore the Three.js tanker workflow, then run five guided scenarios for clear photos, different lighting, a changed sample and obscured evidence. The frontend sends RGB patches from the rendered canvas to a stateless Worker API. The separate pilot view uses the original 12 images and recorded model replies. See [the web application source](live/README.md) for its request format and local commands.
+Log a tanker arrival, attach a test-kit photo and human-entered reading, and assign a retake or lab follow-up. A private log saves its records and photo history and can be reopened with an access key. The public demo log uses fictional deliveries.
+
+The Three.js walkthrough and five simulated scenarios demonstrate the visual task. The simulator sends RGB patches from the rendered canvas to a stateless comparison API, and the pilot view uses the original 12 images and recorded model replies. See [the web application documentation](live/README.md) for local commands and the field log’s scope.
 
 ## View the evidence
 
@@ -19,7 +21,7 @@ Explore the Three.js tanker workflow, then run five guided scenarios for clear p
 - [Pilot images](images)
 - [Locked question and answer manifest](pilot.json)
 - [Model responses and metrics](results)
-- [Walkthrough video](https://github.com/SauravMukherjee44/tanker-water-test-bench/releases/download/innodata-pilot/tanker-water-walkthrough.mp4)
+- [Original simulator and benchmark walkthrough](https://github.com/SauravMukherjee44/tanker-water-test-bench/releases/download/innodata-pilot/tanker-water-walkthrough.mp4)
 
 ## Reproduce
 

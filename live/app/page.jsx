@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Aperture, ArrowDownToLine, CircleCheck, CloudSun, Droplets, FlaskConical, Focus,
-  CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ScanLine, ShieldCheck, Sun, TriangleAlert,
+  ClipboardList, CodeXml, Image as ImageIcon, Layers3, Moon, Play, Plus, ScanLine, ShieldCheck, Sun, TriangleAlert,
 } from "lucide-react";
 import { collectPatches, drawCard, HEIGHT, WIDTH } from "../lib/card.mjs";
 import { BANDS } from "../lib/reader.mjs";
 import { SCENARIOS } from "../lib/scenarios.mjs";
 import { TankerScene } from "../components/tanker-scene";
+import { DeliveryLog } from "../components/delivery-log";
 
 const REPO = "https://github.com/SauravMukherjee44/tanker-water-test-bench";
 const MODELS = ["gpt-6.2-sol", "gpt-6.1-terra"];
@@ -140,7 +141,7 @@ function Pilot({ records }) {
   </>;
 }
 
-export default function Home() {
+export default function Home({ fieldLog = false } = {}) {
   const canvas = useRef(null);
   const story = useRef(null);
   const pinnedHero = useRef(null);
@@ -231,7 +232,7 @@ export default function Home() {
     <header className="topBar">
       <div className="topContents">
         <a className="brand" href="#top"><span className="brandIcon"><Droplets size={20} /></span><span>Tanker Bench</span></a>
-        <nav aria-label="Main navigation"><a href="#story">How it works</a><a href="#simulator">Simulator</a><a href="#benchmark">Pilot results</a></nav>
+        <nav aria-label="Main navigation">{fieldLog ? <a className="deliveryNav" href="#delivery">Delivery log</a> : <a href="#story">How it works</a>}<a href="#simulator">Simulator</a><a href="#benchmark">Pilot results</a></nav>
         <a className="sourceLink" href={REPO} aria-label="Source code"><CodeXml size={17} aria-hidden="true" /><span>Source code</span></a>
       </div>
     </header>
@@ -239,18 +240,24 @@ export default function Home() {
       <section ref={story} id="story" className="hero" aria-labelledby="main-title">
         <div ref={pinnedHero} className="heroInner">
           <div className="intro">
-            <p className="eyebrow">Innodata Visual Task Factory</p>
-            <h1 id="main-title"><span>Can you read</span><span>the water</span><span className="blueLine">test?</span></h1>
-            <p className="introText">When a village relies on tanker water, a field worker compares a sample with a colour card. Try reading the test when the light changes or part of the photo is hidden.</p>
+            <p className="eyebrow">{fieldLog ? "Field log for shared water deliveries" : "Innodata Visual Task Factory"}</p>
+            <h1 id="main-title" className={fieldLog ? "deliveryHeroTitle" : undefined}>{fieldLog ? <><span>Every tanker.</span><span className="blueLine">On record.</span></> : <><span>Can you read</span><span>the water</span><span className="blueLine">test?</span></>}</h1>
+            <p className="introText">{fieldLog ? "Log the arrival, attach the test-kit photo and observed reading, then give the next person a record to act on." : "When a village relies on tanker water, a field worker compares a sample with a colour card. Try reading the test when the light changes or part of the photo is hidden."}</p>
             <div className="introActions">
-              <a className="primaryButton" href="#simulator"><Play aria-hidden="true" size={16} /> Try the simulation</a>
-              <a className="subtleButton" href="#benchmark">See pilot results</a>
+              {fieldLog ? <>
+                <a className="primaryButton" href="#delivery"><ClipboardList aria-hidden="true" size={17} /> Open delivery log</a>
+                <a className="subtleButton" href="#simulator"><Play aria-hidden="true" size={15} /> Try the simulator</a>
+              </> : <>
+                <a className="primaryButton" href="#simulator"><Play aria-hidden="true" size={16} /> Try the simulation</a>
+                <a className="subtleButton" href="#benchmark">See pilot results</a>
+              </>}
             </div>
           </div>
           <TankerScene storyRef={story} stickyRef={pinnedHero} />
         </div>
       </section>
       <div className="horizon" aria-hidden="true" />
+      {fieldLog && <DeliveryLog />}
       <section id="simulator" className="labSection" aria-labelledby="sim-title">
         <div className="labIntro">
           <div><p className="eyebrow">Interactive field test</p><h2 id="sim-title">Try the test yourself</h2></div>
